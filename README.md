@@ -19,7 +19,19 @@ Solution codebase for the [Name That LLM](https://www.kaggle.com/competitions/na
 | v6 | Forensic Stylometry (Function-Word + Punctuation Skeleton LR) | 0.38930 | 1.74623 | 0.43119 (+0.04189) | — |
 | v4-ens | Nested-CV Ensemble (Qwen2.5-1.5B + Centered TF-IDF + CatBoost + Forensic + TF-IDF) | 0.52638 | 1.27193 | 0.63198 (+0.10560) | 0.57661 (+0.05383, 100% win) |
 | v7 | **Joint Residual MLP (Qwen2.5-1.5B + Stylo + ClRel, single model!)** | 0.53421 | 1.31852 | 0.62273 (+0.08852) | 0.57306 (+0.04109, 100% win) |
-| **v7-ens** | **Nested-CV Ensemble (v7 Joint MLP/LR/Cat + Qwen2.5 + CatBoost + Forensic + TF-IDF)** | **0.54269** | **1.23397** | **0.64754** (+0.10485) | **0.58982** (+0.05095, 100% win) |
+| v7-ens | Nested-CV Ensemble (v7 Joint MLP/LR/Cat + Qwen2.5 + CatBoost + Forensic + TF-IDF) | 0.54269 | 1.23397 | 0.64754 (+0.10485) | 0.58982 (+0.05095, 100% win) |
+| v8a | **SuperGatedMLP (4-modal Linear+Cosine head, 5-seed, single model!)** | 0.55494 | 1.24096 | 0.63903 (+0.08409) | 0.59384 (+0.03846, 100% win) |
+| v8b | **DirectClusterSetNet (End-to-End Cross-Passage Set-Transformer)** | 0.53751 | 1.28048 | 0.62089 (+0.08338) | 0.56871 (+0.03311, 100% win) |
+| **v8-ens** | **Full 5-Family Nested-CV Ensemble + Hybrid Clustering (ARI=0.9906) + Hungarian** | **0.55752** | **1.17342** | **0.65311** (Oracle 0.6579) | **0.59993** (+0.04481, 100% win) |
+
+## Offline Kaggle Submission
+Run `src/kaggle_submission.py` in a Kaggle GPU Notebook (Internet OFF) with `name-that-llm` data and `Qwen2.5-1.5B` attached:
+```bash
+python src/kaggle_submission.py \
+  --data_dir /kaggle/input/name-that-llm \
+  --qwen_path /kaggle/input/qwen2.5/transformers/1.5b/1 \
+  --output /kaggle/working/submission.parquet
+```
 
 ## Key Discoveries
 1. **Single-paragraph passages**: All 2,699 passages are 1 paragraph (36–274 words, 230–1,900 chars) — zero truncation for 512-token transformers.

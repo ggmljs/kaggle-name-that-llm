@@ -84,7 +84,14 @@ def main():
     folds = df["fold"].values
     texts = df["text"].values
     true_pids = df["prompt_id"].values
-    all_cids = recover_prompt_clusters(texts, sim_threshold=0.06, max_cluster_size=18)
+
+    qwen_cache = Path("models/llm_cache/qwen25_1p5b_fp_feats.npz")
+    if qwen_cache.exists():
+        from exp8_super_mlp_and_clustering import hybrid_recover_prompt_clusters
+        em = np.load(qwen_cache)["emb_mean"]
+        all_cids = hybrid_recover_prompt_clusters(texts, em, alpha_tfidf=0.65, sim_threshold=0.24, max_cluster_size=18)
+    else:
+        all_cids = recover_prompt_clusters(texts, sim_threshold=0.06, max_cluster_size=18)
 
     oofs = load_available_oofs()
     if not oofs:
