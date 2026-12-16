@@ -18,11 +18,13 @@ from postprocess import recover_prompt_clusters, hungarian_assign
 OOF_DIR = Path("oof")
 
 
-def load_available_oofs(pattern_list: list[str] | None = None) -> dict[str, np.ndarray]:
+def load_available_oofs(pattern_list: list[str] | None = None, exclude_prefixes: tuple[str, ...] = ("ensemble_", "exp5_")) -> dict[str, np.ndarray]:
     oofs = {}
     files = sorted(OOF_DIR.glob("*_oof.npy"))
     for f in files:
         name = f.stem.replace("_oof", "")
+        if any(name.startswith(pref) for pref in exclude_prefixes):
+            continue
         if pattern_list is not None and name not in pattern_list:
             continue
         arr = np.load(f)

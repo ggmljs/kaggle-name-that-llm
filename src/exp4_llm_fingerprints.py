@@ -54,7 +54,8 @@ def extract_causal_llm_features(model_name: str, texts: np.ndarray, batch_size: 
 
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=dtype,
+        dtype=dtype,
+        use_kernels=False,
         device_map="auto" if device.type == "cuda" else None,
     )
     if device.type != "cuda":
