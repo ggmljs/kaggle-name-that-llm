@@ -61,25 +61,24 @@ def make_style_prefixes(texts: np.ndarray, cluster_ids: np.ndarray) -> list[str]
 
 class TextDataset(Dataset):
     def __init__(self, texts: list[str], labels: np.ndarray | None, tokenizer, max_len: int = 384):
-        self.texts = texts
-        self.labels = labels
-        self.tokenizer = tokenizer
-        self.max_len = max_len
-
-    def __len__(self):
-        return len(self.texts)
-
-    def __getitem__(self, idx):
-        enc = self.tokenizer(
-            self.texts[idx],
+        enc = tokenizer(
+            texts,
             truncation=True,
-            max_length=self.max_len,
+            max_length=max_len,
             padding=False,
             return_tensors=None,
         )
+        self.input_ids = enc["input_ids"]
+        self.attention_mask = enc["attention_mask"]
+        self.labels = labels
+
+    def __len__(self):
+        return len(self.input_ids)
+
+    def __getitem__(self, idx):
         item = {
-            "input_ids": enc["input_ids"],
-            "attention_mask": enc["attention_mask"],
+            "input_ids": self.input_ids[idx],
+            "attention_mask": self.attention_mask[idx],
         }
         if self.labels is not None:
             item["labels"] = int(self.labels[idx])
