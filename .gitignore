@@ -6,6 +6,7 @@ data/
 
 # Python & environments
 .venv/
+.uv-cache/
 __pycache__/
 *.pyc
 *.pyo
