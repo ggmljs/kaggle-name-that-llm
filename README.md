@@ -17,7 +17,9 @@ Solution codebase for the [Name That LLM](https://www.kaggle.com/competitions/na
 | v3-ens | Nested-CV Log-Prob Ensemble (Centered TF-IDF + CatBoost + LGB + TF-IDF) | 0.45892 | 1.48112 | 0.52974 (+0.07082) | 0.48677 (+0.02925, 100% win) |
 | v4 | **Qwen2.5-1.5B Perplexity + Cluster-Centered Hidden States** (single model!) | 0.47641 | 1.55733 | 0.53753 (+0.06112) | 0.50296 (+0.02946, 100% win) |
 | v6 | Forensic Stylometry (Function-Word + Punctuation Skeleton LR) | 0.38930 | 1.74623 | 0.43119 (+0.04189) | — |
-| **v4-ens** | **Nested-CV Ensemble (Qwen2.5-1.5B + Centered TF-IDF + CatBoost + Forensic + TF-IDF)** | **0.52638** | **1.27193** | **0.63198** (+0.10560) | **0.57661** (+0.05383, 100% win) |
+| v4-ens | Nested-CV Ensemble (Qwen2.5-1.5B + Centered TF-IDF + CatBoost + Forensic + TF-IDF) | 0.52638 | 1.27193 | 0.63198 (+0.10560) | 0.57661 (+0.05383, 100% win) |
+| v7 | **Joint Residual MLP (Qwen2.5-1.5B + Stylo + ClRel, single model!)** | 0.53421 | 1.31852 | 0.62273 (+0.08852) | 0.57306 (+0.04109, 100% win) |
+| **v7-ens** | **Nested-CV Ensemble (v7 Joint MLP/LR/Cat + Qwen2.5 + CatBoost + Forensic + TF-IDF)** | **0.54269** | **1.23397** | **0.64754** (+0.10485) | **0.58982** (+0.05095, 100% win) |
 
 ## Key Discoveries
 1. **Single-paragraph passages**: All 2,699 passages are 1 paragraph (36–274 words, 230–1,900 chars) — zero truncation for 512-token transformers.
