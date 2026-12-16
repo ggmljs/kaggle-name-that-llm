@@ -10,7 +10,9 @@ Solution codebase for the [Name That LLM](https://www.kaggle.com/competitions/na
 
 | Exp | Model / Change | Raw OOF BalAcc | OOF LogLoss | Unsupervised Hungarian BalAcc | Skewed-Test Sim BalAcc |
 |---|---|---:|---:|---:|---:|
-| v1 | Multi-granularity TF-IDF (char 2-5 + cased/lower word) + LogisticRegression | 0.32967 | 2.16229 | **0.43045** (+0.10078) | **0.37949** (+0.05244, 100% win) |
+| v1 | Multi-granularity TF-IDF (char 2-5 + cased/lower word) + LogisticRegression | 0.32967 | 2.16229 | 0.43045 (+0.10078) | 0.37949 (+0.05244, 100% win) |
+| v2a | + 150+ Stylometric & Cluster-Relative Features | 0.41596 | 1.70453 | 0.49157 (+0.07561) | 0.45377 (+0.03724, 100% win) |
+| v2b | + **Cluster-Centered TF-IDF** (in-cluster topic removal) | **0.44337** | **1.70028** | **0.49749** (+0.05412) | **0.47213** (+0.02916, 100% win) |
 
 ## Key Discoveries
 1. **Single-paragraph passages**: All 2,699 passages are 1 paragraph (36–274 words, 230–1,900 chars) — zero truncation for 512-token transformers.
