@@ -1,0 +1,29 @@
+# Data & raw archives
+data/
+*.zip
+*.parquet
+*.csv
+
+# Python & environments
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Model checkpoints & large artifacts
+models/
+oof/
+submissions/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.pkl
+*.joblib
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
