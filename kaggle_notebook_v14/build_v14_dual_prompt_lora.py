@@ -139,37 +139,32 @@ class LoRALinear(nn.Module):
 def apply_partial_unfreeze_and_lora(
     backbone: nn.Module,
     n_layers: int,
-    r: int = 24,
-    alpha: float = 48.0,
-    unfreeze_top_k: int = 2,
+    r: int = 32,
+    alpha: float = 64.0,
     lora_start_frac: float = 0.25,
 ):
+    \"\"\"Freeze entire fp16 backbone and inject float32 LoRA (r=32) into ALL upper 75% layers
+    (including top layers) so GradScaler only ever sees float32 trainable params!
+    \"\"\"
     for p in backbone.parameters():
         p.requires_grad = False
     lora_start = max(2, int(round(n_layers * lora_start_frac)))
-    unfreeze_start = max(lora_start, n_layers - unfreeze_top_k)
     targets = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
 
-    n_lora, n_unfrozen = 0, 0
+    n_lora = 0
     for name, module in list(backbone.named_modules()):
         lidx = None
         for part in name.split("."):
             if part.isdigit():
                 lidx = int(part)
                 break
-        if lidx is None:
+        if lidx is None or lidx < lora_start:
             continue
-        if lidx >= unfreeze_start:
-            # Fully unfreeze top-k transformer layers (in float32-compatible AMP)
-            for p in module.parameters(recurse=False):
-                p.requires_grad = True
-                n_unfrozen += 1
-        elif lidx >= lora_start:
-            for cn, ch in list(module.named_children()):
-                if cn in targets and isinstance(ch, nn.Linear):
-                    setattr(module, cn, LoRALinear(ch, r=r, alpha=alpha, dropout=0.10))
-                    n_lora += 1
-    return n_lora, n_unfrozen
+        for cn, ch in list(module.named_children()):
+            if cn in targets and isinstance(ch, nn.Linear):
+                setattr(module, cn, LoRALinear(ch, r=r, alpha=alpha, dropout=0.10))
+                n_lora += 1
+    return n_lora, 0
 
 
 class PromptLastTokenLoRAModel(nn.Module):
@@ -188,7 +183,7 @@ class PromptLastTokenLoRAModel(nn.Module):
 
         n_layers = self.backbone.config.num_hidden_layers
         self.tap_layers = sorted(list({max(2, int(round(n_layers * f))) for f in [0.20, 0.32, 0.44, 0.56, 0.68, 0.80, 0.90, 1.00]}))
-        n_lora, n_unf = apply_partial_unfreeze_and_lora(self.backbone, n_layers, r=r, alpha=alpha, unfreeze_top_k=2, lora_start_frac=0.25)
+        n_lora, n_unf = apply_partial_unfreeze_and_lora(self.backbone, n_layers, r=r, alpha=alpha, lora_start_frac=0.25)
 
         H = self.backbone.config.hidden_size
         self.w_last = nn.Parameter(torch.zeros(len(self.tap_layers)))
