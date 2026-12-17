@@ -1,0 +1,20 @@
+{
+  "id": "ggmljs/name-that-llm-v14-dual-prompt-lora",
+  "title": "Name That LLM v14 Dual Prompt LoRA",
+  "code_file": "name-that-llm-v14-dual-prompt-lora.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": [
+    "qwen-lm/qwen2.5/transformers/3b-instruct/1",
+    "manojkumarcs28/smollm2-1-7b-instruct/pyTorch/default/1"
+  ]
+}

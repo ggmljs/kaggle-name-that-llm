@@ -22,7 +22,11 @@ Solution codebase for the [Name That LLM](https://www.kaggle.com/competitions/na
 | v7-ens | Nested-CV Ensemble (v7 Joint MLP/LR/Cat + Qwen2.5 + CatBoost + Forensic + TF-IDF) | 0.54269 | 1.23397 | 0.64754 (+0.10485) | 0.58982 (+0.05095, 100% win) |
 | v8a | **SuperGatedMLP (4-modal Linear+Cosine head, 5-seed, single model!)** | 0.55494 | 1.24096 | 0.63903 (+0.08409) | 0.59384 (+0.03846, 100% win) |
 | v8b | **DirectClusterSetNet (End-to-End Cross-Passage Set-Transformer)** | 0.53751 | 1.28048 | 0.62089 (+0.08338) | 0.56871 (+0.03311, 100% win) |
-| **v8-ens** | **Full 5-Family Nested-CV Ensemble + Hybrid Clustering (ARI=0.9906) + Hungarian** | **0.55752** | **1.17342** | **0.65311** (Oracle 0.6579) | **0.59993** (+0.04481, 100% win) |
+| v8-ens | Full 5-Family Nested-CV Ensemble + Hybrid Clustering (ARI=0.9906) + Hungarian | 0.55752 | 1.17342 | 0.65311 (Public LB: 0.392 — test cluster shift!) | 0.59993 |
+| **v11** | **100% Cluster-Free `Qwen2.5-3B` Multi-Layer LoRA + TF-IDF/Forensic** | **0.45563** | **1.51921** | **Public LB: 0.430 (+0.038, CV==LB!)** | — |
+| v12 | 100% Cluster-Free 4-LLM × 6 Early/Mid Depths + PPL + GPU CatBoost + SuperGatedMLP | 0.45192 | 1.50057 | — (29 min on T4!) | — |
+| **v13** | **100% Cluster-Free 5-LLM (incl. `Qwen2.5-7B`) + Tuned `Qwen2.5-3B` LoRA Super-Ensemble** | **0.47117** | **1.45100** | **Submitted (#60015007, scoring)** | — |
+| v14 | 100% Cluster-Free Dual Prompt-Framed Last-Token LoRA (`Qwen2.5-3B-Inst` + `SmolLM2-1.7B-Inst`) | Running | — | — | — |
 
 ## Offline Kaggle Submission
 Run `src/kaggle_submission.py` in a Kaggle GPU Notebook (Internet OFF) with `name-that-llm` data and `Qwen2.5-1.5B` attached:
