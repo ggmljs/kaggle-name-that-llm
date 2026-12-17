@@ -1,0 +1,19 @@
+{
+  "id": "ggmljs/name-that-llm-v8",
+  "title": "Name That LLM v8 Multi-Family Ensemble",
+  "code_file": "name-that-llm-v8.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": [
+    "qwen-lm/qwen2.5/transformers/1.5b/1"
+  ]
+}
