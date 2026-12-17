@@ -25,7 +25,7 @@ Solution codebase for the [Name That LLM](https://www.kaggle.com/competitions/na
 | v8-ens | Full 5-Family Nested-CV Ensemble + Hybrid Clustering (ARI=0.9906) + Hungarian | 0.55752 | 1.17342 | 0.65311 (Public LB: 0.392 — test cluster shift!) | 0.59993 |
 | **v11** | **100% Cluster-Free `Qwen2.5-3B` Multi-Layer LoRA + TF-IDF/Forensic** | **0.45563** | **1.51921** | **Public LB: 0.430 (+0.038, CV==LB!)** | — |
 | v12 | 100% Cluster-Free 4-LLM × 6 Early/Mid Depths + PPL + GPU CatBoost + SuperGatedMLP | 0.45192 | 1.50057 | — (29 min on T4!) | — |
-| **v13** | **100% Cluster-Free 5-LLM (incl. `Qwen2.5-7B`) + Tuned `Qwen2.5-3B` LoRA Super-Ensemble** | **0.47117** | **1.45100** | **Submitted (#60015007, scoring)** | — |
+| **v13** | **100% Cluster-Free 5-LLM (incl. `Qwen2.5-7B`) + Tuned `Qwen2.5-3B` LoRA Super-Ensemble** | **0.47117** | **1.45100** | **Public LB: 0.451 (+0.021, +0.059 vs v8!)** | — |
 | v14 | 100% Cluster-Free Dual Prompt-Framed Last-Token LoRA (`Qwen2.5-3B-Inst` + `SmolLM2-1.7B-Inst`) | Running | — | — | — |
 
 ## Offline Kaggle Submission
