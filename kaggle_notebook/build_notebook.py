@@ -49,6 +49,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 warnings.filterwarnings("ignore")
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 T0 = time.time()
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -432,38 +433,32 @@ def extract_qwen_features(model_dir: Path, texts: np.ndarray, batch_size: int = 
         enc = tokenizer([texts[i] for i in b_idx], truncation=True, max_length=max_len, padding=True, return_tensors="pt").to(DEVICE)
         out = model(**enc, output_hidden_states=True, use_cache=False)
 
-        # Compute rank in native fp16/bf16 for 3x faster GPU throughput, log_softmax in float32
         logits_raw = out.logits
         h_last = out.hidden_states[-1].float()
         h_mid = out.hidden_states[len(out.hidden_states) // 2].float()
 
-        shift_raw = logits_raw[:, :-1, :]
-        shift_labels = enc["input_ids"][:, 1:]
-        shift_mask = enc["attention_mask"][:, 1:].bool()
-
-        true_raw = shift_raw.gather(-1, shift_labels.unsqueeze(-1))
-        tok_rank = (shift_raw > true_raw).sum(dim=-1).float()
-        top2 = shift_raw.topk(2, dim=-1).values.float()
-        tok_margin = top2[:, :, 0] - top2[:, :, 1]
-
-        log_probs = F.log_softmax(shift_raw.float(), dim=-1)
-        tok_nll = -log_probs.gather(-1, shift_labels.unsqueeze(-1)).squeeze(-1)
-        tok_ent = -(log_probs.exp() * log_probs).sum(dim=-1)
-
+        # Process per-sample to keep peak logit VRAM < 250 MB (prevents OOM on 152K vocab!)
         for bi, orig_i in enumerate(b_idx):
-            m = shift_mask[bi]
-            nll = tok_nll[bi][m].cpu().numpy()
-            ent = tok_ent[bi][m].cpu().numpy()
-            rk = tok_rank[bi][m].cpu().numpy()
-            mg = tok_margin[bi][m].cpu().numpy()
-
             vlen = int(enc["attention_mask"][bi].sum().item())
             emb_mean[orig_i] = h_last[bi, :vlen].mean(dim=0).cpu().numpy()
             emb_last[orig_i] = h_last[bi, vlen - 1].cpu().numpy()
             emb_mid[orig_i] = h_mid[bi, :vlen].mean(dim=0).cpu().numpy()
 
-            if len(nll) < 2:
+            if vlen < 3:
                 continue
+            s_raw = logits_raw[bi, : vlen - 1, :]  # (vlen-1, V)
+            s_lbl = enc["input_ids"][bi, 1:vlen]   # (vlen-1,)
+
+            true_raw = s_raw.gather(-1, s_lbl.unsqueeze(-1))
+            rk = (s_raw > true_raw).sum(dim=-1).float().cpu().numpy()
+            top2 = s_raw.topk(2, dim=-1).values.float()
+            mg = (top2[:, 0] - top2[:, 1]).cpu().numpy()
+
+            lp = F.log_softmax(s_raw.float(), dim=-1)
+            nll = (-lp.gather(-1, s_lbl.unsqueeze(-1)).squeeze(-1)).cpu().numpy()
+            ent = (-(lp.exp() * lp).sum(dim=-1)).cpu().numpy()
+            del s_raw, lp
+
             half = len(nll) // 2
             ppl_arr[orig_i] = np.array([
                 nll.mean(), nll.std(), np.median(nll),
@@ -475,6 +470,7 @@ def extract_qwen_features(model_dir: Path, texts: np.ndarray, batch_size: int = 
                 np.log1p(rk).mean(), np.log1p(rk).std(), mg.mean(), mg.std(),
             ], dtype=np.float32)
 
+        del out, logits_raw, h_last, h_mid
         if (start // batch_size) % 50 == 0:
             print(f"  [Qwen] {min(start + batch_size, n)}/{n} ({time.time()-t0:.1f}s)", flush=True)
 
@@ -483,8 +479,8 @@ def extract_qwen_features(model_dir: Path, texts: np.ndarray, batch_size: int = 
     return emb_mean, emb_last, emb_mid, ppl_arr
 
 
-tr_em, tr_el, tr_emd, tr_ppl = extract_qwen_features(MODEL_DIR, tr_texts, batch_size=8)
-te_em, te_el, te_emd, te_ppl = extract_qwen_features(MODEL_DIR, te_texts, batch_size=8)
+tr_em, tr_el, tr_emd, tr_ppl = extract_qwen_features(MODEL_DIR, tr_texts, batch_size=4)
+te_em, te_el, te_emd, te_ppl = extract_qwen_features(MODEL_DIR, te_texts, batch_size=4)
 print(f"Qwen extraction done in {time.time()-T0:.1f}s!", flush=True)
 """
 

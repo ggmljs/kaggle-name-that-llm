@@ -62,6 +62,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 warnings.filterwarnings("ignore")
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 T0 = time.time()
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -151,9 +152,9 @@ def extract_causal_llm_features(model_dir: Path, texts: np.ndarray, batch_size: 
     emb_mid = np.zeros((n, H), dtype=np.float32)
     ppl_arr = np.zeros((n, 24), dtype=np.float32)
 
-    # Reduce batch size automatically for >3B models to prevent OOM on 16GB T4
+    # Safe batch size + per-sample logit processing -> <250MB logit VRAM peak!
     n_params = sum(p.numel() for p in model.parameters())
-    bs = 4 if n_params > 2.5e9 else batch_size
+    bs = 4
     print(f"  Params: {n_params/1e9:.2f}B | Hidden: {H} | Batch size: {bs}", flush=True)
 
     order = np.argsort([len(t) for t in texts])
@@ -167,33 +168,27 @@ def extract_causal_llm_features(model_dir: Path, texts: np.ndarray, batch_size: 
         h_last = out.hidden_states[-1].float()
         h_mid = out.hidden_states[len(out.hidden_states) // 2].float()
 
-        shift_raw = logits_raw[:, :-1, :]
-        shift_labels = enc["input_ids"][:, 1:]
-        shift_mask = enc["attention_mask"][:, 1:].bool()
-
-        true_raw = shift_raw.gather(-1, shift_labels.unsqueeze(-1))
-        tok_rank = (shift_raw > true_raw).sum(dim=-1).float()
-        top2 = shift_raw.topk(2, dim=-1).values.float()
-        tok_margin = top2[:, :, 0] - top2[:, :, 1]
-
-        log_probs = F.log_softmax(shift_raw.float(), dim=-1)
-        tok_nll = -log_probs.gather(-1, shift_labels.unsqueeze(-1)).squeeze(-1)
-        tok_ent = -(log_probs.exp() * log_probs).sum(dim=-1)
-
         for bi, orig_i in enumerate(b_idx):
-            m = shift_mask[bi]
-            nll = tok_nll[bi][m].cpu().numpy()
-            ent = tok_ent[bi][m].cpu().numpy()
-            rk = tok_rank[bi][m].cpu().numpy()
-            mg = tok_margin[bi][m].cpu().numpy()
-
             vlen = int(enc["attention_mask"][bi].sum().item())
             emb_mean[orig_i] = h_last[bi, :vlen].mean(dim=0).cpu().numpy()
             emb_last[orig_i] = h_last[bi, vlen - 1].cpu().numpy()
             emb_mid[orig_i] = h_mid[bi, :vlen].mean(dim=0).cpu().numpy()
 
-            if len(nll) < 2:
+            if vlen < 3:
                 continue
+            s_raw = logits_raw[bi, : vlen - 1, :]
+            s_lbl = enc["input_ids"][bi, 1:vlen]
+
+            true_raw = s_raw.gather(-1, s_lbl.unsqueeze(-1))
+            rk = (s_raw > true_raw).sum(dim=-1).float().cpu().numpy()
+            top2 = s_raw.topk(2, dim=-1).values.float()
+            mg = (top2[:, 0] - top2[:, 1]).cpu().numpy()
+
+            lp = F.log_softmax(s_raw.float(), dim=-1)
+            nll = (-lp.gather(-1, s_lbl.unsqueeze(-1)).squeeze(-1)).cpu().numpy()
+            ent = (-(lp.exp() * lp).sum(dim=-1)).cpu().numpy()
+            del s_raw, lp
+
             half = len(nll) // 2
             ppl_arr[orig_i] = np.array([
                 nll.mean(), nll.std(), np.median(nll),
@@ -205,6 +200,7 @@ def extract_causal_llm_features(model_dir: Path, texts: np.ndarray, batch_size: 
                 np.log1p(rk).mean(), np.log1p(rk).std(), mg.mean(), mg.std(),
             ], dtype=np.float32)
 
+        del out, logits_raw, h_last, h_mid
         if (start // bs) % 100 == 0:
             print(f"    {min(start + bs, n)}/{n} ({time.time()-t0:.1f}s)", flush=True)
 
