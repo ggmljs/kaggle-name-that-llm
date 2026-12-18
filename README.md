@@ -26,8 +26,8 @@ Solution codebase for the [Name That LLM](https://www.kaggle.com/competitions/na
 | **v11** | **100% Cluster-Free `Qwen2.5-3B` Multi-Layer LoRA + TF-IDF/Forensic** | **0.45563** | **1.51921** | **Public LB: 0.430 (+0.038, CV==LB!)** | — |
 | v12 | 100% Cluster-Free 4-LLM × 6 Early/Mid Depths + PPL + GPU CatBoost + SuperGatedMLP | 0.45192 | 1.50057 | — (29 min on T4!) | — |
 | **v13** | **100% Cluster-Free 5-LLM (incl. `Qwen2.5-7B`) + Tuned `Qwen2.5-3B` LoRA Super-Ensemble** | **0.47117** | **1.45100** | **Public LB: 0.451 (+0.021, +0.059 vs v8!)** | — |
-| v14 | 100% Cluster-Free Dual Prompt-Framed Last-Token LoRA (`SmolLM2-1.7B-Inst` 0.4008 + `Qwen2.5-3B-Inst`) | 0.47452 | 1.43793 | **Submitted (#60028460, scoring)** | — |
-| **v15** | **100% Cluster-Free 14-Model Grand Super-Ensemble (5-LLM Multi-Layer + `SmolLM2` Prompt-LoRA + `Qwen2.5-3B` Base-LoRA + SuperGatedMLP + GPU CatBoost + Forensic/TF-IDF)** | Running (~0.49–0.51 est.) | — | — | — |
+| **v14 v2** | **100% Cluster-Free Dual Prompt-Framed Last-Token LoRA (`SmolLM2-1.7B-Inst` 0.4008 + `Qwen2.5-3B-Inst`)** | **0.47452** | **1.43793** | **Public LB: 0.466 (+0.015, +0.074 vs v8!)** | — |
+| v15 (ready) | 100% Cluster-Free 14-Model Grand Super-Ensemble (5-LLM Multi-Layer + `SmolLM2` Prompt-LoRA + `Qwen2.5-3B` Base-LoRA + SuperGatedMLP + GPU CatBoost + Forensic/TF-IDF) | ~0.49–0.51 est. | — | Ready to push on weekly GPU quota reset | — |
 
 ## Offline Kaggle Submission
 Run `src/kaggle_submission.py` in a Kaggle GPU Notebook (Internet OFF) with `name-that-llm` data and `Qwen2.5-1.5B` attached:
